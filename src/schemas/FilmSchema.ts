@@ -1,6 +1,9 @@
 import * as yup from 'yup';
 
 export const filmSchema = yup.object({
+    _id: yup
+        .string()
+        .optional(),
     title: yup
         .string()
         .required("El titulo es obligatorio")

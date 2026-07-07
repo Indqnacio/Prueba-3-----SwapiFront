@@ -1,6 +1,9 @@
 import * as yup from 'yup';
 
 export const planetSchema = yup.object({
+    _id: yup
+        .string()
+        .optional(),
     name: yup
         .string()
         .required("El nombre es obligatorio")

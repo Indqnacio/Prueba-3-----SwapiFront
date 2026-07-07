@@ -13,6 +13,7 @@ interface Props {
 
 const Pagination = ({ currentPage, totalPages, prevPage, nextPage, hasPrevPage, hasNextPage, setPage }: Props) => {
     const buttonStyle = "hover:scale-125 cursor-pointer transition ease-in-out hover:text-indigo-600"
+    const numbers = Array.from({ length: totalPages }, (_, i) => i + 1);
 
     return (
 
@@ -21,7 +22,7 @@ const Pagination = ({ currentPage, totalPages, prevPage, nextPage, hasPrevPage, 
                 {`${currentPage} de ${totalPages} registros`}
             </p>
 
-            <div className="h-full">
+            <div className="h-full flex flex-row gap-2">
                 <div className="bg-gray-300 rounded-2xl text-gray-500 px-3 w-fit h-full flex flex-row gap-2 justify-center items-center">
 
                     <div className="flex h-full items-center">
@@ -76,9 +77,23 @@ const Pagination = ({ currentPage, totalPages, prevPage, nextPage, hasPrevPage, 
                         </button>
                     </div>
 
+
                 </div>
+
+                <select
+                    value={currentPage}
+                    onChange={(v) => setPage(Number(v.target.value))}
+                    className="block inset-shadow w-full px-4 py-2 text-gray-700 bg-white rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                >
+                    {numbers.map((num) => (
+                        <option key={num} value={num}>
+                            {num}
+                        </option>
+                    ))}
+                </select>
+
             </div>
-        </div>
+        </div >
     )
 
 

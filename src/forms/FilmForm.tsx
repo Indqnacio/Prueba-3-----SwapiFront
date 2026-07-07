@@ -27,6 +27,7 @@ const FilmForm = ({ type = "view", data }: Props) => {
     const { isPending, mutateAsync: film } = useMutation({
         mutationFn: async (formData: Film) => {
             let resData;
+
             if (type === "create") {
                 resData = await api.post('/films', formData)
             } else {
@@ -34,6 +35,7 @@ const FilmForm = ({ type = "view", data }: Props) => {
             }
             queryClient.invalidateQueries({ queryKey: ['films'] });
             return resData.data;
+
         },
         onSuccess: () => {
             modal.hide();

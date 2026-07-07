@@ -1,5 +1,4 @@
 import NiceModal from "@ebay/nice-modal-react";
-import { BsFillPeopleFill } from "react-icons/bs";
 import { FaRegEye } from "react-icons/fa6";
 import { GoTrash } from "react-icons/go";
 import { MdOutlineEdit } from "react-icons/md";
@@ -8,8 +7,7 @@ import Modal from "../components/Modal";
 import Pagination from "../components/Pagination";
 import SearchBar from "../components/Searchbar";
 import TitleBar from "../components/Titlebar";
-import FilmForm from "../forms/FilmForm";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import Swal from "sweetalert2";
@@ -19,7 +17,7 @@ import PlanetForm from "../forms/PlanetForm";
 import { IoPlanetSharp } from "react-icons/io5";
 
 const PlanetsPage = () => {
-    const [, setInputValue] = useState('');
+    const [input, setInputValue] = useState('');
     const [page, setPage] = useState(1)
     const TITLES = ['Nombre', 'Diámetro', 'Periodo de rotación', 'Periodo orbital', "Gravedad"]
     const queryClient = useQueryClient();
@@ -37,6 +35,18 @@ const PlanetsPage = () => {
             return res.data.data;
         }
     })
+
+    // Filtrar planetas
+    const displayedPlanets = useMemo(() => {
+        if (!data?.docs) return [];
+        if (!input.trim()) return data?.docs;
+
+        const docs = data.docs as Planet[];
+
+        return docs.filter(f =>
+            f.name.toLowerCase().includes(input.toLowerCase())
+        );
+    }, [data, input]);
 
     // Eliminar
     const { mutate: deleteCharacter } = useMutation({
@@ -86,7 +96,7 @@ const PlanetsPage = () => {
                                 </tr>
                             </thead>
                             <tbody className="bg-white divide-y divide-gray-200 ">
-                                {data?.docs.map((fila: Planet, index: number) => (
+                                {displayedPlanets.map((fila: Planet, index: number) => (
                                     <tr key={fila._id} className="hover:bg-gray-50 transition-colors">
                                         <td className={tdStyle}>{index + 1}</td>
                                         <td className={tdStyle}>{fila.name}</td>
@@ -94,10 +104,6 @@ const PlanetsPage = () => {
                                         <td className={tdStyle}>{fila.rotation_period === 'unknown' ? "Desconocido" : fila.rotation_period}</td>
                                         <td className={tdStyle}>{fila.orbital_period}</td>
                                         <td className={tdStyle}>{fila.gravity}</td>
-                                        {/* <td className={tdStyle}>{fila.population}</td>
-                                        <td className={tdStyle}>{fila.climate}</td>
-                                        <td className={tdStyle}>{fila.terrain}</td>
-                                        <td className={tdStyle}>{fila.surface_water}</td> */}
 
                                         <td className="flex flex-row p-2 gap-2 w-full h-full justify-center items-center ">
                                             <button
@@ -127,7 +133,7 @@ const PlanetsPage = () => {
                                                 className={`bg-red-500/20 rounded text-red-500 
                                                     p-1 cursor-pointer hover:scale-105 hover:bg-red-500 
                                                     hover:text-white transition ease-in-out duration-200`}
-                                                onClick={() => handleDelete(fila._id)}
+                                                onClick={() => handleDelete(fila._id !== undefined ? fila._id : '')}
                                             >
                                                 <GoTrash />
                                             </button>

@@ -5,8 +5,7 @@ import { api } from '../api/api';
 import { ImSpinner7 } from "react-icons/im";
 import { useModal } from '@ebay/nice-modal-react';
 import toast from 'react-hot-toast';
-import { filmSchema } from '../schemas/FilmSchema';
-import type { Planet } from '../schemas/PlanetsSchema';
+import { planetSchema, type Planet } from '../schemas/PlanetsSchema';
 
 interface Props {
     type: "edit" | "create" | "view",
@@ -39,7 +38,7 @@ const PlanetForm = ({ type = "view", data }: Props) => {
             } else {
                 resData = await api.put(`/planets/${data._id}`, formData)
             }
-            queryClient.invalidateQueries({ queryKey: ['films'] });
+            queryClient.invalidateQueries({ queryKey: ['planets'] });
             return resData.data;
         },
         onSuccess: () => {
@@ -57,7 +56,7 @@ const PlanetForm = ({ type = "view", data }: Props) => {
                     error: 'Error en la consulta',
                 })
             }}
-            validationSchema={filmSchema}
+            validationSchema={planetSchema}
         >
             {({ isValid, errors }) => (
                 <Form className='flex flex-col gap-2'>
@@ -85,7 +84,7 @@ const PlanetForm = ({ type = "view", data }: Props) => {
                         )
                     }
 
-                    {/* {JSON.stringify(errors)} */}
+                    {JSON.stringify(errors)}
 
                 </Form>
             )}

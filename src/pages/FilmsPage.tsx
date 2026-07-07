@@ -1,6 +1,6 @@
 import NiceModal from "@ebay/nice-modal-react";
 import { useQueryClient, useQuery, useMutation } from "@tanstack/react-query";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import toast from "react-hot-toast";
 import { BsFillPeopleFill } from "react-icons/bs";
 import Swal from "sweetalert2";
@@ -17,8 +17,7 @@ import FilmForm from "../forms/FilmForm";
 import { RiFilmFill } from "react-icons/ri";
 
 const FilmsPage = () => {
-
-    const [, setInputValue] = useState('');
+    const [input, setInputValue] = useState('');
     const [page, setPage] = useState(1)
     const TITLES = ['Titulo', 'Director', 'Productor']
     const queryClient = useQueryClient();
@@ -27,7 +26,6 @@ const FilmsPage = () => {
     const tdStyle = "p-2 text-center font-semibold text-gray-700"
     NiceModal.register('New-Film-Modal', Modal, { title: "Crear nueva película", children: <FilmForm type="create" />, icon: <RiFilmFill size={25} /> });
 
-
     const { data } = useQuery({
         queryKey: ['films', page],
         queryFn: async () => {
@@ -35,6 +33,18 @@ const FilmsPage = () => {
             return res.data.data;
         }
     })
+
+    // Filtrar películas
+    const displayedFilms = useMemo(() => {
+        if (!data?.docs) return [];
+        if (!input.trim()) return data?.docs;
+
+        const docs = data.docs as Film[];
+
+        return docs.filter(f =>
+            f.title.toLowerCase().includes(input.toLowerCase())
+        );
+    }, [data, input]);
 
     // Eliminar
     const { mutate: deleteCharacter } = useMutation({
@@ -84,7 +94,7 @@ const FilmsPage = () => {
                                 </tr>
                             </thead>
                             <tbody className="bg-white divide-y divide-gray-200 ">
-                                {data?.docs.map((fila: Film, index: number) => (
+                                {displayedFilms.map((fila: Film, index: number) => (
                                     <tr key={fila._id} className="hover:bg-gray-50 transition-colors">
                                         <td className={tdStyle}>{index + 1}</td>
                                         <td className={tdStyle}>{fila.title}</td>
@@ -118,7 +128,7 @@ const FilmsPage = () => {
                                                 className={`bg-red-500/20 rounded text-red-500 
                                                     p-1 cursor-pointer hover:scale-105 hover:bg-red-500 
                                                     hover:text-white transition ease-in-out duration-200`}
-                                                onClick={() => handleDelete(fila._id)}
+                                                onClick={() => handleDelete(fila._id !== undefined ? fila._id : '')}
                                             >
                                                 <GoTrash />
                                             </button>

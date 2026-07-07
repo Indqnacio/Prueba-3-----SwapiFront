@@ -14,9 +14,11 @@ import CharacterForm from "../forms/CharacterForm";
 import Modal from "../components/Modal";
 import toast from "react-hot-toast";
 import Swal from 'sweetalert2';
+import { useDebounce } from 'use-debounce';
+
 
 const CharactersPage = () => {
-    const [, setInputValue] = useState('');
+    const [input, setInputValue] = useState('');
     const [page, setPage] = useState(1)
     const TITLES = ['Nombre', 'Año de nacimiento', 'Género', 'Altura (cm)', 'Peso (kg)']
     const queryClient = useQueryClient();
@@ -25,11 +27,12 @@ const CharactersPage = () => {
     const tdStyle = "p-2 text-center font-semibold text-gray-700"
     NiceModal.register('New-Character-Modal', Modal, { title: "Crear nuevo personaje", children: <CharacterForm type="create" />, icon: <BsFillPeopleFill size={25} /> });
 
+    const [debouncedInput] = useDebounce(input, 500);
 
     const { data } = useQuery({
-        queryKey: ['characters', page],
+        queryKey: ['characters', page, debouncedInput],
         queryFn: async () => {
-            const res = await api.get(`/people/?page=${page}`);
+            const res = await api.get(`/people/?search=${input}&page=${page}`);
             return res.data.data;
         }
     })
@@ -136,7 +139,7 @@ const CharactersPage = () => {
                                                 className={`bg-red-500/20 rounded text-red-500 
                                                     p-1 cursor-pointer hover:scale-105 hover:bg-red-500 
                                                     hover:text-white transition ease-in-out duration-200`}
-                                                onClick={() => handleDelete(fila._id)}
+                                                onClick={() => handleDelete(fila._id != undefined ? fila._id : '')}
                                             >
                                                 <GoTrash />
                                             </button>
